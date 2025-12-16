@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Professor {
+  id           Int       @id @default(autoincrement())
+  name         String    // <--- ADD THIS
+  email        String    @unique
+  password     String
+  trainers     Trainer[]
+  refreshToken String?
+}
+
+model Trainer {
+  id             Int        @id @default(autoincrement())
+  name           String     // <--- ADD THIS
+  email          String     @unique
+  password       String
+  professor      Professor? @relation(fields: [professorId], references: [id])
+  professorId    Int?
+  pokemon        Pokemon[]
+  
+  sentTrades     Trade[]    @relation("SentTrades")
+  receivedTrades Trade[]    @relation("ReceivedTrades")
+  refreshToken   String?
+}
+
+model Pokemon {
+  id         Int      @id @default(autoincrement())
+  name       String
+  types      String[]
+  abilities  String[]
+  pokeApiId  Int
+  trainerId  Int
+  trainer    Trainer  @relation(fields: [trainerId], references: [id])
+  caughtAt   DateTime @default(now())
+}
+
+model Trade {
+  id         Int      @id @default(autoincrement())
+  senderId   Int
+  receiverId Int
+  
+  senderPokemonId   Int
+  receiverPokemonId Int
+
+  status     String   @default("PENDING") 
+  createdAt  DateTime @default(now())
+
+  sender   Trainer @relation("SentTrades", fields: [senderId], references: [id])
+  receiver Trainer @relation("ReceivedTrades", fields: [receiverId], references: [id])
+}
